@@ -1,0 +1,40 @@
+# Laravel Go — ambiente de DEV, só para testes locais.
+# Usa a estrutura da devhub (/opt/docker): Postgres `postgres` (banco laravel_go)
+# e Redis `redis` (DBs 10 e 11). Conexões em app/.env.
+name: laravel-go
+
+services:
+  laravel-go:
+    container_name: laravel-go
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: laravel-go-dev
+    working_dir: /workspace
+    # Sobe `laravel dev` quando o app existir; antes disso, só fica de pé para `docker exec`.
+    command: ["sh", "-c", "if [ -f app/go.mod ]; then cd app && exec laravel dev; else exec sleep infinity; fi"]
+    environment:
+      SERVER_HOST: 0.0.0.0        # Laravel Go escuta em 127.0.0.1 por padrão
+      SERVER_PORT: 8000
+      VITE_SERVER_HOST: 0.0.0.0   # lido pelo app/vite.config.ts
+    volumes:
+      - ./:/workspace
+      - go_mod:/go/pkg/mod
+      - go_build:/home/dev/.cache/go-build
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8010:8000"   # app
+      - "127.0.0.1:5183:5183"   # vite
+    restart: "no"
+    networks:
+      - devhub
+
+volumes:
+  go_mod:
+  go_build:
+
+networks:
+  devhub:
+    name: devhub
+    external: true

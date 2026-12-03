@@ -1,0 +1,14 @@
+**/.git
+app/app
+app/node_modules
+app/.vite
+app/public/build
+app/public/hot
+app/bootstrap/ssr
+app/storage/logs/*
+app/.env
+.github
+apresentacao.sh
+docker-compose.yml
+Dockerfile.dev
+README.md
